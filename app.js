@@ -37,7 +37,7 @@ const DEF = {
   cameraOn: true, dist: 0.18, nearHold: 20,          // dist: 사람으로 칠 얼굴 크기(화면 높이 대비). 작을수록 멀리서도 감지
   shift: true, idleMin: 15, idleAct: 'dim',
   nightOn: true, nightStart: '23:00', nightEnd: '06:00', nightAct: 'dim',   // dim: 시계만 작고 어둡게 / sleep: 화면 끄기
-  scale: 1, h12: true, pinHash: '',
+  scale: 1, weight: 500, h12: true, pinHash: '',
 };
 let cfg = { ...DEF };
 const S = { wx: null, lastActivity: Date.now(), wakeUntil: 0, nearUntil: 0, hb: 0, faceH: 0, live: '' };
@@ -260,6 +260,7 @@ function renderSettings(keep = true) {
   <h2>3 · 화면과 번인 방지</h2>
   <div class="card">
     <div class="row"><label>글자 크기 (${cfg.scale.toFixed(2)})</label><input type="range" min="0.7" max="1.4" step="0.05" value="${cfg.scale}" data-cfg="scale" data-type="num"></div>
+    <div class="row"><label>글씨 굵기</label><select data-cfg="weight" data-type="num">${[[400, '보통'], [500, '약간 굵게 (기본)'], [600, '굵게'], [700, '아주 굵게']].map(w => `<option value="${w[0]}" ${cfg.weight === w[0] ? 'selected' : ''}>${w[1]}</option>`).join('')}</select></div>
     <div class="row"><label>시간 표시</label><select data-cfg="h12" data-type="bool12"><option value="1" ${cfg.h12 ? 'selected' : ''}>오전/오후 12시간</option><option value="0" ${!cfg.h12 ? 'selected' : ''}>24시간</option></select></div>
     <div class="row"><label>조금씩 이동</label><label class="chip"><input type="checkbox" data-cfg="shift" data-type="bool" ${cfg.shift ? 'checked' : ''}> 화면 전체를 천천히 움직여요</label></div>
     <div class="row"><label>사람 없을 때 (${cfg.idleMin ? cfg.idleMin + '분 뒤' : '사용 안 함'})</label><input type="range" min="0" max="60" step="5" value="${cfg.idleMin}" data-cfg="idleMin" data-type="num"></div>
@@ -306,6 +307,7 @@ document.addEventListener('input', e => {
 
 function applyCfg(k) {
   document.documentElement.style.setProperty('--ui', cfg.scale);
+  document.documentElement.style.setProperty('--w', cfg.weight);
   if (!k || k === 'h12') { lastKey = ''; tickClock(); }
   if (!k || k === 'shift') drift();
   if (k === 'cameraOn') applyCamera();

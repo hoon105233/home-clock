@@ -1,9 +1,9 @@
 /* 오프라인에서도 열리도록 앱 파일을 보관합니다. 앱을 고치면 VERSION 숫자를 올리세요. */
-const VERSION = 'homeclock-v2';
+const VERSION = 'homeclock-v3';
 const CORE = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
-  'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
+  'fonts/PretendardVariable.woff2',
   'lib/face-api.js',
   'models/tiny_face_detector_model-weights_manifest.json', 'models/tiny_face_detector_model.bin',
 ];

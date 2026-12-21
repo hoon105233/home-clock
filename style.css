@@ -1,23 +1,23 @@
-/* 우리 집 시계 — 한밤의 거실: 먹색 바탕(OLED 소등) + 호박색 포인트 + 따뜻한 크림색 글자 */
-@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}
+/* 우리 집 시계 — 한밤의 거실: 먹색 바탕(OLED 소등) + 호박색 포인트 + 따뜻한 크림색 글자 · Pretendard(굵기 조절) */
+@font-face{font-family:"Pretendard Variable";font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.woff2) format("woff2-variations")}
 
 :root{
   --bg:#000;
   --ink:#e8dcc4;        /* 순백 금지: 번인 완화를 위해 따뜻한 크림색 */
-  --ink2:#a89d85;
-  --ink3:#6d6553;
+  --ink2:#b9ae95;
+  --ink3:#8b826c;
   --amber:#e9a14a;
   --good:#8fc98f; --warn:#e6c068; --bad:#e58a5a; --worst:#e06a6a;
   --u:min(1vw,1vh);
   --ui:1;
+  --w:500;   /* 글씨 굵기 (설정에서 조절) */
   --ck:40;   /* 시계 크기 (사람 없을 때: 크게) */
   --inf:.75; /* 정보 크기 (사람 없을 때: 작게) */
-  --serif:"Instrument Serif","Noto Serif KR",serif;
-  --sans:"SamsungOne","Noto Sans KR","Pretendard",system-ui,-apple-system,sans-serif;
+  --serif:"Pretendard Variable","Pretendard",system-ui,sans-serif;
+  --sans:"Pretendard Variable","Pretendard","SamsungOne","Noto Sans KR",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:var(--w);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 body{overscroll-behavior:none}
 
 /* ===== 무대 ===== */
@@ -34,7 +34,7 @@ body.calm #stage{opacity:0;pointer-events:none}
 #lunar{font-size:.78em;color:var(--ink3)}
 
 #clock{display:flex;align-items:flex-end;gap:calc(var(--u)*1.6);line-height:.86;margin-left:calc(var(--u)*-.6)}
-#hm{font-family:var(--serif);font-weight:400;color:var(--ink);letter-spacing:-.01em;
+#hm{font-family:var(--sans);font-weight:min(calc(var(--w) + 100),800);color:var(--ink);letter-spacing:-.035em;
   font-size:min(calc(var(--u)*var(--ui)*var(--ck)),calc(21vw*var(--ui)*var(--ck)/40));transition:font-size 1.4s ease;font-variant-numeric:tabular-nums}
 #ampm{font-size:calc(var(--u)*var(--ui)*3.6*var(--ck)/40*1.6);transition:font-size 1.4s ease;color:var(--amber);padding-bottom:calc(var(--u)*var(--ui)*3);letter-spacing:.08em}
 
@@ -42,12 +42,12 @@ body.calm #stage{opacity:0;pointer-events:none}
 #wx{display:grid;grid-template-columns:auto 1fr;max-width:100%;column-gap:calc(var(--u)*3);row-gap:calc(var(--u)*.5);align-items:baseline;margin-top:calc(var(--u)*1.2);transition:opacity 1s}
 #wx.off{opacity:.0}
 #wx.stale{opacity:.55}
-#wxMain{font-family:var(--serif);font-size:calc(var(--u)*var(--ui)*8.4*var(--inf));transition:font-size 1.4s ease;line-height:1;color:var(--ink);grid-row:1/3}
-#wxMain small{font-family:var(--sans);font-size:.34em;color:var(--ink2);margin-left:.5em;letter-spacing:.04em}
+#wxMain{font-family:var(--sans);font-weight:min(calc(var(--w) + 100),800);letter-spacing:-.03em;font-size:calc(var(--u)*var(--ui)*8.4*var(--inf));transition:font-size 1.4s ease;line-height:1;color:var(--ink);grid-row:1/3}
+#wxMain small{font-family:var(--sans);font-weight:var(--w);letter-spacing:0;font-size:.34em;color:var(--ink2);margin-left:.5em;letter-spacing:.04em}
 #wxSub{font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--ink2);display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;align-items:center}
-#wxSub b{font-weight:400;padding:.05em .55em;border:1px solid currentColor;border-radius:999px;font-size:.86em}
+#wxSub b{font-weight:min(calc(var(--w) + 100),800);padding:.05em .55em;border:1px solid currentColor;border-radius:999px;font-size:.86em}
 .g1{color:var(--good)}.g2{color:var(--warn)}.g3{color:var(--bad)}.g4{color:var(--worst)}
-#wxTip{font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--amber);font-style:normal}
+#wxTip{font-weight:min(calc(var(--w) + 100),800);font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--amber);font-style:normal}
 
 
 /* ===== 한가할 때·야간: 시계만 작고 어둡게, 위치가 천천히 이동 ===== */
@@ -55,7 +55,7 @@ body.calm #stage{opacity:0;pointer-events:none}
 body.calm #calm{opacity:1}
 #calmBox{position:absolute;left:12%;top:38%;transition:left 0s,top 0s,opacity 1.6s;text-align:left}
 #calmBox.hide{opacity:0}
-#calmTime{font-family:var(--serif);font-size:calc(var(--u)*var(--ui)*13);color:#6c634f;line-height:1;letter-spacing:-.01em}
+#calmTime{font-family:var(--sans);font-weight:min(calc(var(--w) + 100),800);font-size:calc(var(--u)*var(--ui)*13);color:#6c634f;line-height:1;letter-spacing:-.01em}
 #calmDate{font-size:calc(var(--u)*var(--ui)*2.6);color:#4a4435;margin-top:.5em;letter-spacing:.04em}
 
 /* ===== 설정 버튼(잠깐 나타났다 사라짐: 고정 요소 번인 방지) ===== */
@@ -73,7 +73,7 @@ body.calm #calm{opacity:1}
 #modal{z-index:30;background:rgba(5,4,3,.94);display:grid;place-items:center;padding:20px}
 #settings[hidden],#modal[hidden]{display:none}
 .sx{max-width:860px;margin:0 auto;padding:22px 20px 80px}
-.sx h1{font-family:var(--serif);font-weight:400;font-size:34px;margin:6px 0 2px;color:#e8dcc4}
+.sx h1{font-family:var(--sans);font-weight:700;font-size:34px;margin:6px 0 2px;color:#e8dcc4}
 .sx .lead{color:#8f8670;margin-bottom:18px;line-height:1.5}
 .sx h2{font-size:13px;letter-spacing:.16em;color:var(--amber);margin:26px 0 10px;font-weight:500}
 .card{background:#16130d;border:1px solid #2a251a;border-radius:16px;padding:16px;margin-bottom:12px}
