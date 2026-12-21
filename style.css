@@ -11,6 +11,8 @@
   --good:#8fc98f; --warn:#e6c068; --bad:#e58a5a; --worst:#e06a6a;
   --u:min(1vw,1vh);
   --ui:1;
+  --ck:40;   /* 시계 크기 (사람 없을 때: 크게) */
+  --inf:.75; /* 정보 크기 (사람 없을 때: 작게) */
   --serif:"Instrument Serif","Noto Serif KR",serif;
   --sans:"SamsungOne","Noto Sans KR","Pretendard",system-ui,-apple-system,sans-serif;
 }
@@ -19,57 +21,34 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sa
 body{overscroll-behavior:none}
 
 /* ===== 무대 ===== */
-#stage{position:fixed;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*3);
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*3);
   padding:calc(var(--u)*5.5) calc(var(--u)*6.5) calc(var(--u)*5);
   transition:transform 40s linear,opacity 1.6s ease;will-change:transform}
+body.near{--ck:20;--inf:1.7}
+body.near #wx{row-gap:calc(var(--u)*1.2)}
 body.calm #stage{opacity:0;pointer-events:none}
 #left{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);flex:0 0 auto}
-#right{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:calc(var(--u)*2)}
 
-#top{display:flex;align-items:baseline;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*var(--ui)*3.4);letter-spacing:.02em;color:var(--ink2)}
+#top{display:flex;align-items:baseline;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*var(--ui)*3.4*var(--inf));transition:font-size 1.4s ease;letter-spacing:.02em;color:var(--ink2)}
 #dateLine{color:var(--ink)}
 #lunar{font-size:.78em;color:var(--ink3)}
 
 #clock{display:flex;align-items:flex-end;gap:calc(var(--u)*1.6);line-height:.86;margin-left:calc(var(--u)*-.6)}
 #hm{font-family:var(--serif);font-weight:400;color:var(--ink);letter-spacing:-.01em;
-  font-size:min(calc(var(--u)*var(--ui)*30),calc(22vw*var(--ui)));font-variant-numeric:tabular-nums}
-#ampm{font-size:calc(var(--u)*var(--ui)*3.6);color:var(--amber);padding-bottom:calc(var(--u)*var(--ui)*3);letter-spacing:.08em}
+  font-size:min(calc(var(--u)*var(--ui)*var(--ck)),calc(21vw*var(--ui)*var(--ck)/40));transition:font-size 1.4s ease;font-variant-numeric:tabular-nums}
+#ampm{font-size:calc(var(--u)*var(--ui)*3.6*var(--ck)/40*1.6);transition:font-size 1.4s ease;color:var(--amber);padding-bottom:calc(var(--u)*var(--ui)*3);letter-spacing:.08em}
 
 /* ===== 날씨 ===== */
-#wx{display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--u)*3);row-gap:calc(var(--u)*.5);align-items:baseline;margin-top:calc(var(--u)*1.2);transition:opacity 1s}
+#wx{display:grid;grid-template-columns:auto 1fr;max-width:100%;column-gap:calc(var(--u)*3);row-gap:calc(var(--u)*.5);align-items:baseline;margin-top:calc(var(--u)*1.2);transition:opacity 1s}
 #wx.off{opacity:.0}
 #wx.stale{opacity:.55}
-#wxMain{font-family:var(--serif);font-size:calc(var(--u)*var(--ui)*8.4);line-height:1;color:var(--ink);grid-row:1/3}
+#wxMain{font-family:var(--serif);font-size:calc(var(--u)*var(--ui)*8.4*var(--inf));transition:font-size 1.4s ease;line-height:1;color:var(--ink);grid-row:1/3}
 #wxMain small{font-family:var(--sans);font-size:.34em;color:var(--ink2);margin-left:.5em;letter-spacing:.04em}
-#wxSub{font-size:calc(var(--u)*var(--ui)*2.9);color:var(--ink2);display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;align-items:center}
+#wxSub{font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--ink2);display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;align-items:center}
 #wxSub b{font-weight:400;padding:.05em .55em;border:1px solid currentColor;border-radius:999px;font-size:.86em}
 .g1{color:var(--good)}.g2{color:var(--warn)}.g3{color:var(--bad)}.g4{color:var(--worst)}
-#wxTip{font-size:calc(var(--u)*var(--ui)*2.9);color:var(--amber);font-style:normal}
+#wxTip{font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--amber);font-style:normal}
 
-/* ===== 오른쪽: 사람 + 일정 ===== */
-#who{display:flex;align-items:baseline;gap:calc(var(--u)*1.6);transition:opacity .5s}
-#whoName{font-family:var(--serif);font-size:calc(var(--u)*var(--ui)*6.6);line-height:1.05;color:var(--ink)}
-#whoName em{color:var(--amber);font-style:italic}
-#whoSub{font-size:calc(var(--u)*var(--ui)*2.6);color:var(--ink3)}
-#agenda{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(var(--u)*.9);
-  -webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);transition:opacity .45s}
-#agenda.swap{opacity:0}
-.dayh{font-size:calc(var(--u)*var(--ui)*2.5);color:var(--amber);letter-spacing:.14em;margin-top:calc(var(--u)*1.3);text-transform:none}
-.dayh:first-child{margin-top:0}
-.ev{display:grid;grid-template-columns:calc(var(--u)*var(--ui)*13) 1fr;gap:calc(var(--u)*1.2);align-items:baseline;font-size:calc(var(--u)*var(--ui)*3.5);line-height:1.25}
-.ev .t{color:var(--ink2);font-size:.82em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ev .n{color:var(--ink);font-weight:300;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ev .n i{display:inline-block;width:.42em;height:.42em;border-radius:50%;margin-right:.55em;vertical-align:.08em;opacity:.8}
-.ev .p{color:var(--ink3);font-size:.72em;margin-left:.8em}
-.empty{color:var(--ink3);font-size:calc(var(--u)*var(--ui)*3.2);line-height:1.5}
-
-/* 넓은 화면(가로 전체 화면): 두 단 */
-@media (min-aspect-ratio:7/5){
-  #stage{flex-direction:row;gap:calc(var(--u)*7)}
-  #left{flex:0 0 52%}
-  #hm{font-size:min(calc(var(--u)*var(--ui)*34),calc(18vw*var(--ui)))}
-  #right{padding-top:calc(var(--u)*3)}
-}
 
 /* ===== 한가할 때·야간: 시계만 작고 어둡게, 위치가 천천히 이동 ===== */
 #calm{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity 2.5s ease}
