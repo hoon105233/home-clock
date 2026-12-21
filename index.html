@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>우리 집 시계</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="stage">
+  <section id="left">
+    <header id="top"><span id="dateLine"></span><span id="lunar"></span></header>
+    <div id="clock"><span id="hm">--:--</span><span id="ampm"></span></div>
+    <div id="wx" class="off">
+      <div id="wxMain"></div>
+      <div id="wxSub"></div>
+      <div id="wxTip"></div>
+    </div>
+  </section>
+  <section id="right">
+    <div id="who"><span id="whoName"></span><span id="whoSub"></span></div>
+    <div id="agenda"></div>
+  </section>
+</main>
+
+<div id="calm" aria-hidden="true">
+  <div id="calmBox"><div id="calmTime"></div><div id="calmDate"></div></div>
+</div>
+
+<button id="gear" aria-label="설정">
+  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+</button>
+
+<div id="toast"></div>
+<video id="cam" playsinline muted autoplay></video>
+<div id="settings" hidden></div>
+<div id="modal" hidden></div>
+
+<script src="lib/face-api.js"></script>
+<script src="lib/ort.wasm.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
