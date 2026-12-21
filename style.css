@@ -23,10 +23,10 @@ body{overscroll-behavior:none}
 /* ===== 무대 ===== */
 #stage{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*3);
   padding:calc(var(--u)*5.5) calc(var(--u)*6.5) calc(var(--u)*5);
-  transition:transform 40s linear,opacity 1.6s ease;will-change:transform}
+  transition:transform 40s linear,opacity 1.2s ease .35s;will-change:transform}
 body.near{--ck:20;--inf:1.7}
 body.near #wx{row-gap:calc(var(--u)*1.2)}
-body.calm #stage{opacity:0;pointer-events:none}
+body.calm #stage{opacity:0;pointer-events:none;transition:transform 40s linear,opacity 1.6s ease}
 #left{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);flex:0 0 auto}
 
 #top{display:flex;align-items:baseline;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*var(--ui)*3.4*var(--inf));transition:font-size 1.4s ease;letter-spacing:.02em;color:var(--ink2)}
@@ -50,10 +50,9 @@ body.calm #stage{opacity:0;pointer-events:none}
 #wxTip{font-weight:min(calc(var(--w) + 100),800);font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--amber);font-style:normal}
 
 
-body.near 
 /* ===== 한가할 때·야간: 시계만 작고 어둡게, 위치가 천천히 이동 ===== */
-#calm{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity 2.5s ease}
-body.calm #calm{opacity:1}
+#calm{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .3s ease}   /* 평소 화면으로 돌아올 땐 작은 시계가 바로 사라짐 */
+body.calm #calm{opacity:1;transition:opacity 2.5s ease 1.4s}   /* 한가해질 땐 큰 화면이 먼저 꺼진 뒤 천천히 나타남 */
 #calmBox{position:absolute;left:12%;top:38%;transition:left 0s,top 0s,opacity 1.6s;text-align:left}
 #calmBox.hide{opacity:0}
 #calmTime{font-family:var(--sans);font-weight:min(calc(var(--w) + 100),800);font-size:calc(var(--u)*var(--ui)*13);color:#6c634f;line-height:1;letter-spacing:-.01em}
