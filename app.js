@@ -133,105 +133,100 @@ async function loadWeather() {
   } catch { renderWeather(); }
 }
 
-/* ---------- 날씨 멘트: 조건마다 문구 여러 개 → 시간에 따라 돌아가며 보여 줌. p가 작을수록 중요 ---------- */
+/* ---------- 날씨 멘트: 상황 1~2개를 한 문장으로 잇고, 챙길 것을 뒤에 짧게 붙임 ----------
+ * 예) "비가 오고 쌀쌀해요. 우산이랑 겉옷 챙기세요." / "맑고 포근해요. 산책하기 좋아요." */
 const RAIN = [61, 63, 65, 66, 67, 80, 81, 82], SNOW = [71, 73, 75, 77, 85, 86];
+const hasBatchim = s => { const c = s.charCodeAt(s.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
+const joinItems = list => list.length === 1 ? list[0] : list.slice(0, -1).join(', ') + (hasBatchim(list[list.length - 2]) ? '이랑 ' : '랑 ') + list[list.length - 1];
+const ITEM_ORDER = ['우산', '마스크', '패딩', '두꺼운 외투', '겉옷', '얇은 겉옷', '장갑', '목도리', '선크림', '모자', '물'];
 function tipsFor(w, now = new Date()) {
-  const L = [];                                        // {p, t:[문구들]}
-  const add = (p, ...t) => L.push({ p, t });
-  const h = now.getHours(), mins = h * 60 + now.getMinutes();
+  const h = now.getHours(), seed = Math.floor(now / 3600e3);
   const g25 = dustGrade(w.pm25, [15, 35, 75]), g10 = dustGrade(w.pm10, [30, 80, 150]), gd = Math.max(g25, g10);
   const feel = w.feel, snow = SNOW.includes(w.code), thunder = [95, 96, 99].includes(w.code);
-  const wet = !snow && (RAIN.includes(w.code) || w.pop >= 60 || [51, 53, 55, 56, 57].includes(w.code));
-  const range = w.hi - w.lo;
-  const hm = s => { const m = /T(\d\d):(\d\d)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
-  const rise = hm(w.rise), set = hm(w.set);
+  const rain = !snow && (RAIN.includes(w.code) || [51, 53, 55, 56, 57].includes(w.code) || w.pop >= 60);
+  const range = w.hi - w.lo, day = h >= 7 && h < 18;
+  const C = [];   // {cat, p, con(~고), end(~요), items[], adv}
+  const add = (cat, p, con, end, items = [], adv = '') => C.push({ cat, p, con, end, items, adv });
 
-  // 1. 위험·특보급
-  if (thunder) add(1, '천둥번개가 쳐요 · 밖은 조심하세요', '번개가 쳐요 · 가능하면 실내에 계세요', '뇌우가 와요 · 전자기기 코드를 뽑아 두면 안전해요');
-  if (w.gust >= 20) add(1, '바람이 아주 세요 · 간판·화분 조심하세요', '강풍이 불어요 · 밖에 둔 물건이 날아갈 수 있어요');
-  if (feel <= -12) add(1, '한파예요 · 외출은 꼭 필요할 때만', '매서운 추위예요 · 수도 동파 조심하세요', '아주 위험한 추위예요 · 노출 부위를 가려 주세요');
-  if (feel >= 35) add(1, '폭염이에요 · 한낮 외출은 피하세요', '너무 더워요 · 물을 자주 드세요', '열대야·폭염 주의 · 에어컨과 선풍기를 같이 쓰세요');
-  if (gd >= 4) add(1, '미세먼지가 매우 나빠요 · 외출을 줄이고 마스크를 쓰세요', '공기가 아주 탁해요 · 창문을 닫아 두세요', '미세먼지 매우 나쁨 · 공기청정기를 켜 주세요');
-  if (snow && [75, 86].includes(w.code)) add(1, '눈이 많이 와요 · 이동 시간을 넉넉히 잡으세요', '폭설이에요 · 길이 많이 미끄러워요');
+  // 하늘·강수
+  if (thunder) add('sky', 1, '천둥번개가 치고', '천둥번개가 쳐요', [], '밖은 조심하세요');
+  else if (snow) add('sky', 2, '눈이 오고', '눈이 와요', ['장갑'], '길이 미끄러워요');
+  else if ([65, 82].includes(w.code)) add('sky', 2, '비가 세게 오고', '비가 세게 와요', ['우산'], '이동 조심하세요');
+  else if ([66, 67, 56, 57].includes(w.code)) add('sky', 2, '얼어붙는 비가 오고', '얼어붙는 비가 와요', [], '길이 매우 미끄러워요');
+  else if ([51, 53, 55].includes(w.code)) add('sky', 2, '이슬비가 오고', '이슬비가 와요', ['우산']);
+  else if (rain) add('sky', 2, '비가 오고', '비가 와요', ['우산']);
+  else if (w.code === 45 || w.code === 48) add('sky', 2, '안개가 끼고', '안개가 꼈어요', [], '운전 조심하세요');
+  else if (w.pop >= 40) add('sky', 3, '비 올 수도 있고', '비 올 수도 있어요', ['우산']);
+  else if (w.code <= 1 && day) add('sky', 8, '맑고', '맑아요');
+  else if (w.code === 3) add('sky', 9, '흐리고', '흐려요');
+  else if (w.code === 2) add('sky', 9, '구름이 조금 있고', '구름이 조금 있어요');
 
-  // 2. 강수
-  if (snow) add(2, '눈이 와요 · 길이 미끄러워요', '눈이 내려요 · 장갑과 따뜻한 신발을 챙기세요', '함박눈이 올지도 몰라요 · 창밖을 보세요', '눈이 와요 · 운전은 천천히');
-  if ([65, 82].includes(w.code)) add(2, '비가 세게 와요 · 우산이 있어도 젖을 수 있어요', '폭우예요 · 물 고인 곳은 피하세요', '세찬 비가 와요 · 외출은 조심하세요');
-  if ([66, 67, 56, 57].includes(w.code)) add(2, '얼어붙는 비가 와요 · 길이 매우 미끄러워요', '빙판이 생길 수 있어요 · 걸을 땐 천천히');
-  if ([61, 63, 80, 81].includes(w.code)) add(2, '우산을 챙기세요', '비가 와요 · 우산 꼭 챙기세요', '비가 오네요 · 신발이 젖지 않게 조심하세요', '빗길 조심하세요 · 서두르지 마세요', '우산 챙기셨나요? 비가 와요');
-  if ([51, 53, 55].includes(w.code)) add(2, '이슬비가 와요 · 가벼운 우산이면 충분해요', '보슬비가 내려요 · 모자나 우산을 챙기세요');
-  if (!wet && !snow && w.pop >= 40) add(3, `비 올 확률 ${w.pop}% · 접이식 우산을 챙기세요`, `오늘 비 소식이 있어요 (${w.pop}%) · 우산을 가방에 넣어 두세요`, '구름이 많고 비가 올 수도 있어요');
-  if (!wet && !snow && w.pop >= 30 && w.pop < 40) add(5, `비 올 확률 ${w.pop}% · 혹시 모르니 우산을 챙겨도 좋아요`);
-  if (w.rain >= 20 && wet) add(3, `오늘 비가 ${Math.round(w.rain)}mm 정도 와요 · 꽤 많아요`);
-  if (w.code === 45 || w.code === 48) add(2, '안개가 꼈어요 · 운전은 천천히', '안개가 짙어요 · 밝은 옷을 입으면 눈에 잘 띄어요', '시야가 좋지 않아요 · 길 조심하세요');
+  // 기온(체감)
+  if (feel <= -12) add('temp', 1, '매우 춥고', '매우 추워요', ['패딩', '장갑', '목도리'], '외출은 줄이세요');
+  else if (feel <= -5) add('temp', 3, '아주 춥고', '아주 추워요', ['패딩', '장갑']);
+  else if (feel <= 0) add('temp', 3, '춥고', '추워요', ['두꺼운 외투', '장갑']);
+  else if (feel <= 5) add('temp', 4, '쌀쌀하고', '쌀쌀해요', ['두꺼운 외투']);
+  else if (feel <= 10) add('temp', 5, '선선하고', '선선해요', ['겉옷']);
+  else if (feel <= 16) add('temp', 6, '선선하고', '선선해요', ['얇은 겉옷']);
+  else if (feel <= 22) add('temp', 7, '포근하고', '포근해요', [], '지내기 좋아요');
+  else if (feel <= 27) add('temp', 7, '따뜻하고', '따뜻해요', [], '가볍게 입으세요');
+  else if (feel < 31) add('temp', 4, '덥고', '더워요', ['물']);
+  else if (feel < 35) add('temp', 3, '무덥고', '무더워요', ['물', '모자']);
+  else add('temp', 1, '너무 덥고', '너무 더워요', ['물', '모자'], '한낮 외출은 피하세요');
 
-  // 3. 미세먼지
-  if (gd === 3) add(3, '미세먼지가 나빠요 · 마스크를 쓰세요', '공기가 탁해요 · 환기는 짧게 하세요', '미세먼지 나쁨 · 외출 후엔 손과 얼굴을 씻어요', '미세먼지가 나빠요 · 공기청정기를 켜 두세요', '오늘은 실내 운동이 좋아요 · 미세먼지가 나빠요');
-  if (gd === 2 && (g25 === 2 || g10 === 2)) add(7, '미세먼지 보통 · 예민하다면 마스크를 챙기세요', '공기는 그럭저럭이에요 · 오래 야외에 있진 마세요');
-  if (gd === 1 && !wet && !snow) add(6, '공기가 맑아요 · 환기하기 좋아요', '미세먼지가 없어요 · 창문을 활짝 열어 보세요', '하늘이 깨끗해요 · 산책하기 좋아요', '숨 쉬기 좋은 날이에요');
+  // 공기
+  if (gd >= 4) add('dust', 1, '미세먼지가 매우 나쁘고', '미세먼지가 매우 나빠요', ['마스크'], '외출은 줄이세요');
+  else if (gd === 3) add('dust', 3, '미세먼지가 나쁘고', '미세먼지가 나빠요', ['마스크']);
+  else if (gd === 1 && !rain && !snow) add('dust', 7, '공기도 맑고', '공기가 맑아요', [], '환기하기 좋아요');
 
-  // 4. 기온(체감)
-  const cold = feel <= 8;
-  if (feel <= -5 && feel > -12) add(4, '아주 추워요 · 따뜻하게 입으세요', '영하의 추위예요 · 목도리와 장갑을 챙기세요', '손발이 시려워요 · 두꺼운 양말을 신으세요', '패딩이 필요한 날이에요', '귀와 목을 꼭 감싸세요');
-  if (feel <= 0 && feel > -5) add(4, '영하예요 · 두꺼운 외투를 입으세요', '꽁꽁 얼어요 · 장갑을 챙기세요', '찬바람이 매워요 · 목도리 필수예요', '몸을 따뜻하게 하세요 · 따뜻한 차 한 잔 어때요');
-  if (feel > 0 && feel <= 5) add(4, '쌀쌀해요 · 겉옷을 챙기세요', '추워요 · 도톰한 외투를 입으세요', '찬 기운이 돌아요 · 목을 따뜻하게 하세요', '코트나 패딩이 좋아요');
-  if (feel > 5 && feel <= 10) add(5, '조금 쌀쌀해요 · 가벼운 코트나 두꺼운 가디건을 입으세요', '아침저녁으로 서늘해요 · 겉옷을 챙기세요', '니트와 재킷이 어울리는 날씨예요');
-  if (feel > 10 && feel <= 16) add(6, '선선해요 · 가벼운 겉옷이면 좋아요', '바람막이나 가디건이 딱 좋아요', '산뜻한 날씨예요 · 얇은 겉옷을 챙기세요');
-  if (feel > 16 && feel <= 22) add(7, '날씨가 포근해요 · 지내기 좋아요', '활동하기 딱 좋은 날씨예요', '얇은 긴팔이면 충분해요', '기분 좋은 기온이에요');
-  if (feel > 22 && feel <= 27) add(7, '조금 따뜻해요 · 반팔도 괜찮아요', '가볍게 입고 나가도 좋아요', '살짝 더워요 · 얇은 옷이 편해요');
-  if (feel > 27 && feel < 31) add(4, '더워요 · 시원한 옷을 입으세요', '더운 날이에요 · 물을 자주 드세요', '햇볕을 피해 그늘로 다니세요', '시원한 음료 한 잔 생각나는 날씨예요');
-  if (feel >= 31 && feel < 35) add(3, '무더워요 · 물을 자주 드세요', '푹푹 쪄요 · 한낮 야외 활동은 줄이세요', '더위 조심하세요 · 모자와 물을 챙기세요', '에어컨을 적당히 켜 두세요');
-
-  // 5. 일교차·어제 대비
-  if (range >= 12) add(3, `일교차가 ${Math.round(range)}°나 돼요 · 겉옷을 꼭 챙기세요`, `낮과 밤 기온 차가 커요 (${Math.round(range)}°) · 벗고 입기 쉬운 옷이 좋아요`, '아침엔 춥고 낮엔 따뜻해요 · 겹쳐 입으세요');
-  else if (range >= 9) add(5, `일교차가 ${Math.round(range)}° 정도예요 · 얇은 겉옷이 있으면 좋아요`);
-  if (w.yhi != null) {
+  // 바람·습도·자외선·일교차
+  if (w.gust >= 20) add('wind', 1, '바람이 아주 세고', '바람이 아주 세요', [], '밖에 둔 물건 조심하세요');
+  else if (w.wind >= 10) add('wind', 3, '바람이 세고', '바람이 세요', []);
+  else if (w.wind >= 6 && feel <= 8) add('wind', 4, '바람까지 불어서', '바람까지 불어요', []);
+  if (w.uv >= 6 && h >= 9 && h < 17) add('uv', 4, '자외선이 강하고', '자외선이 강해요', ['선크림']);
+  if (w.hum <= 25) add('hum', 3, '아주 건조하고', '아주 건조해요', [], '불조심하세요');
+  else if (w.hum <= 35 && !rain && !snow) add('hum', 6, '건조하고', '건조해요', [], '물을 자주 드세요');
+  else if (w.hum >= 85 && !rain && !snow) add('hum', 6, '습하고', '습해요', [], '제습하면 좋아요');
+  if (range >= 10) add('range', 5, '일교차가 크고', '일교차가 커요', ['겉옷']);
+  if (w.yhi != null && !rain && !snow) {
     const dd = w.hi - w.yhi;
-    if (dd >= 5) add(4, `어제보다 ${Math.round(dd)}° 높아요 · 한결 따뜻해요`, `어제보다 많이 따뜻해요 (+${Math.round(dd)}°)`);
-    if (dd <= -5) add(4, `어제보다 ${Math.round(-dd)}° 낮아요 · 어제보다 춥게 입으세요`, `어제보다 기온이 뚝 떨어졌어요 (${Math.round(dd)}°)`);
+    if (dd >= 6) add('diff', 6, '어제보다 따뜻하고', '어제보다 따뜻해요');
+    if (dd <= -6) add('diff', 6, '어제보다 추워지고', '어제보다 추워졌어요');
   }
-  if (w.lo <= 0 && h < 10) add(3, '길이 얼었을 수 있어요 · 미끄럼 조심하세요', '아침 빙판길 조심하세요', '차 유리에 서리가 꼈을 수 있어요');
-  if (w.lo <= -8) add(3, '수도관이 얼 수 있어요 · 물을 조금씩 틀어 두세요', '동파 조심하세요 · 보일러 외출 모드는 끄지 마세요');
 
-  // 6. 바람·습도·자외선
-  if (w.wind >= 10 && w.gust < 20) add(3, '바람이 세게 불어요 · 우산이 뒤집힐 수 있어요', '강한 바람이 불어요 · 모자는 꼭 눌러 쓰세요');
-  else if (w.wind >= 6) add(5, '바람이 센 편이에요 · 체감이 더 낮아요', '바람이 불어요 · 옷깃을 여미세요');
-  if (cold && w.wind >= 5) add(4, '바람 때문에 더 추워요 · 목도리를 하세요', '찬바람이 불어요 · 체감온도가 훨씬 낮아요');
-  if (w.hum <= 30 && !wet && !snow) add(5, '공기가 건조해요 · 물을 자주 마시세요', '많이 건조해요 · 가습기를 켜 보세요', '건조해요 · 입술과 손에 보습제를 바르세요', '건조한 날이에요 · 불씨 조심하세요');
-  if (w.hum <= 22) add(3, '아주 건조해요 · 화재 조심하세요', '불씨 하나도 위험해요 · 가습기를 켜 두세요');
-  if (w.hum >= 85 && !wet) add(5, '습해요 · 제습기나 환기가 필요해요', '눅눅한 날이에요 · 빨래는 실내에서 제습과 함께');
-  if (w.hum >= 75 && feel >= 26) add(4, '후텁지근해요 · 불쾌지수가 높아요', '습하고 더워요 · 시원한 곳에서 쉬세요');
-  if (w.uv >= 8 && h >= 8 && h <= 17) add(3, '자외선이 아주 강해요 · 선크림과 모자를 챙기세요', '햇볕이 따가워요 · 한낮 야외는 피하세요');
-  else if (w.uv >= 6 && h >= 8 && h <= 17) add(4, '자외선이 강해요 · 선크림을 바르세요', '햇살이 강해요 · 선글라스를 챙기세요');
-  else if (w.uv >= 3 && h >= 9 && h <= 16 && !wet && !snow) add(7, '자외선이 보통이에요 · 오래 밖에 있으면 선크림을 바르세요');
+  // 아무 상황도 없으면 인사
+  const main = [...C].sort((x, y) => x.p - y.p);
+  if (!main.length) return '';
 
-  // 7. 생활 팁(날씨 좋은 날)
-  const nice = !wet && !snow && !thunder && w.pop < 30;
-  if (nice && gd <= 2 && feel >= 14 && feel <= 26 && h >= 8 && h < 18) add(6, '나들이하기 좋은 날이에요', '산책하기 딱 좋은 날씨예요', '오늘은 밖에서 시간을 보내 보세요', '소풍 가기 좋은 날씨예요', '운동하기 좋은 날이에요');
-  if (nice && w.hum <= 55 && feel >= 8 && h >= 7 && h < 15) add(7, '빨래가 잘 마르는 날이에요', '이불을 널어 말리기 좋은 날이에요', '세차하기 좋은 날씨예요');
-  if (wet && h >= 6 && h < 20) add(6, '비 오는 날엔 따뜻한 국물이 생각나요', '빗소리 들으며 차 한 잔 어때요', '빨래는 실내에 널어 주세요', '우산은 현관 앞에 두세요');
-  if (snow) add(6, '눈 오는 날엔 따뜻한 코코아 한 잔', '눈사람을 만들 수 있을지도 몰라요');
-  if (!wet && !snow && w.code <= 1 && w.day === 1 && h >= 9 && h < 16) add(6, '하늘이 맑아요', '햇살이 좋아요 · 환기하기 좋아요', '맑은 하루예요');
-  if (!wet && !snow && w.code === 3) add(8, '구름이 많아요 · 하늘이 흐려요', '흐린 하루예요 · 기분 좋은 일 생기길 바라요');
-  if (w.code === 2) add(8, '구름이 조금 있어요 · 대체로 괜찮은 날씨예요');
+  // 문장 1: 중요한 상황 최대 2개를 자연스럽게 연결(같은 종류 중복 없음, 너무 길면 1개)
+  const first = main[0];
+  let second = main.find(c => c !== first && c.cat !== first.cat && c.cat !== 'sky' || (c !== first && c.cat === 'sky' && first.cat !== 'sky'));
+  // 하늘(비·눈)이 있으면 항상 문장에 포함시켜 맥락을 유지
+  const sky = main.find(c => c.cat === 'sky' && c.p <= 3);
+  let a1 = first, b1 = second;
+  if (sky && first !== sky) { a1 = sky; b1 = first; }
+  let s1 = b1 ? `${a1.con} ${b1.end}` : a1.end;
+  if (s1.length > 22 || first.p === 1) s1 = first.end;          // 위험할 땐 그 말만 또렷하게
 
-  // 8. 해 뜨고 지는 시간
-  if (set != null && mins >= set - 60 && mins < set) add(6, `해가 곧 져요 (${w.set.slice(11, 16)}) · 어두워지기 전에 들어오세요`, `일몰이 가까워요 · ${w.set.slice(11, 16)}에 해가 져요`);
-  if (rise != null && mins >= rise - 30 && mins < rise + 30) add(6, `해가 떠요 (${w.rise.slice(11, 16)})`, '일출 시간이에요 · 창밖을 보세요');
-  if (set != null && mins >= set && mins < set + 90 && cold) add(6, '해가 졌어요 · 밤에는 더 추워요 · 따뜻하게 입으세요');
-
-  // 9. 시간대 인사
-  if (h >= 5 && h < 9) add(9, '좋은 아침이에요', '일어났어요? 오늘도 힘내요', '상쾌한 아침이에요 · 아침 먹고 가요');
-  else if (h >= 11 && h < 13) add(9, '점심 먹을 시간이에요', '맛있는 점심 드세요');
-  else if (h >= 17 && h < 20) add(9, '오늘 하루도 수고했어요', '저녁 맛있게 드세요', '집에 오신 걸 환영해요');
-  else if (h >= 21 && h < 24) add(9, '하루 마무리 잘 하세요', '늦어지기 전에 쉬어요', '오늘도 고생했어요 · 푹 쉬세요');
-  else if (h >= 0 && h < 5) add(9, '늦은 시간이에요 · 푹 주무세요', '밤이 깊었어요 · 이제 자야 해요');
-
-  L.sort((x, y) => x.p - y.p);
-  const seed = Math.floor(now / 3600e3);               // 한 시간마다 문구가 돌아가며 바뀜
-  return L.map((c, i) => c.t[(seed + i) % c.t.length]);
+  // 문장 2: 챙길 것(모든 상황에서 모아 중복·포함 관계 정리) 또는 한마디
+  let items = [...new Set(main.flatMap(c => c.items))];
+  const has = x => items.includes(x);
+  if (has('패딩')) items = items.filter(x => !['두꺼운 외투', '겉옷', '얇은 겉옷'].includes(x));
+  else if (has('두꺼운 외투')) items = items.filter(x => !['겉옷', '얇은 겉옷'].includes(x));
+  else if (has('겉옷')) items = items.filter(x => x !== '얇은 겉옷');
+  items.sort((x, y) => ITEM_ORDER.indexOf(x) - ITEM_ORDER.indexOf(y));
+  items = items.slice(0, 3);
+  const ends = ['챙기세요', '챙겨 가세요', '챙기면 좋아요'];
+  let s2 = '';
+  if (items.length) {
+    while (items.length > 2 && (s1 + joinItems(items)).length > 30) items.pop();
+    s2 = `${joinItems(items)} ${first.p === 1 ? ends[0] : ends[seed % ends.length]}`;
+  }
+  else s2 = (first.adv || a1.adv || (b1 && b1.adv) || (main.find(c => c.adv) || {}).adv || '');
+  if (!s2 && first.p >= 7 && day && !rain) s2 = ['산책하기 좋아요', '나가 걷기 좋아요', '기분 좋은 날이에요'][seed % 3];
+  return s2 ? `${s1}. ${s2}.` : `${s1}.`;
 }
-const tipFor = w => tipsFor(w)[0] || '';
+const tipFor = w => tipsFor(w);
 function renderWeather() {
   const box = $('#wx'), w = S.wx;
   if (!w) { box.classList.add('off'); return; }
@@ -244,9 +239,7 @@ function renderWeather() {
   if (g10) sub += `<b class="g${g10}">미세 ${GL[g10]}</b>`;
   if (g25) sub += `<b class="g${g25}">초미세 ${GL[g25]}</b>`;
   $('#wxSub').innerHTML = sub;
-  const tips = tipsFor(w);
-  $('#wxTip').textContent = tips[0] || '';
-  $('#wxMore').innerHTML = tips.slice(1, 4).map(t => `<div>${esc(t)}</div>`).join('');
+  $('#wxTip').textContent = tipsFor(w);
 }
 
 /* ---------- 카메라 · 사람 감지 (얼굴 위치만 확인, 인식·저장 없음) ---------- */
