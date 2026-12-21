@@ -239,7 +239,7 @@ function renderWeather() {
   if (g10) sub += `<b class="g${g10}">미세 ${GL[g10]}</b>`;
   if (g25) sub += `<b class="g${g25}">초미세 ${GL[g25]}</b>`;
   $('#wxSub').innerHTML = sub;
-  $('#wxTip').textContent = tipsFor(w);
+  $('#wxTip').innerHTML = tipsFor(w).split(/(?<=\.)\s+/).filter(Boolean).map(t => `<div>${esc(t)}</div>`).join('');
 }
 
 /* ---------- 카메라 · 사람 감지 (얼굴 위치만 확인, 인식·저장 없음) ---------- */

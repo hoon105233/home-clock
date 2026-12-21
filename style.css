@@ -42,12 +42,14 @@ body.calm #stage{opacity:0;pointer-events:none;transition:transform 40s linear,o
 #wx{display:grid;grid-template-columns:auto 1fr;max-width:100%;column-gap:calc(var(--u)*3);row-gap:calc(var(--u)*.5);align-items:baseline;margin-top:calc(var(--u)*1.2);transition:opacity 1s}
 #wx.off{opacity:.0}
 #wx.stale{opacity:.55}
-#wxMain{font-family:var(--sans);font-weight:min(calc(var(--w) + 100),800);letter-spacing:-.03em;font-size:calc(var(--u)*var(--ui)*8.4*var(--inf));transition:font-size 1.4s ease;line-height:1;color:var(--ink);grid-row:1/3}
+#wxMain{font-family:var(--sans);font-weight:min(calc(var(--w) + 100),800);letter-spacing:-.03em;font-size:calc(var(--u)*var(--ui)*8.4*var(--inf));transition:font-size 1.4s ease;line-height:1;color:var(--ink);grid-row:1}
 #wxMain small{font-family:var(--sans);font-weight:var(--w);letter-spacing:0;font-size:.34em;color:var(--ink2);margin-left:.5em;letter-spacing:.04em}
-#wxSub{font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--ink2);display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;align-items:center}
+#wxSub{word-break:keep-all;font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--ink2);display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;align-items:center}
+#wxSub span,#wxSub b{white-space:nowrap}
 #wxSub b{font-weight:min(calc(var(--w) + 100),800);padding:.05em .55em;border:1px solid currentColor;border-radius:999px;font-size:.86em}
 .g1{color:var(--good)}.g2{color:var(--warn)}.g3{color:var(--bad)}.g4{color:var(--worst)}
-#wxTip{font-weight:min(calc(var(--w) + 100),800);font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--amber);font-style:normal}
+#wxTip div{text-wrap:balance}
+#wxTip{grid-column:1/-1;margin-top:calc(var(--u)*1.4);word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;font-weight:min(calc(var(--w) + 100),800);font-size:calc(var(--u)*var(--ui)*2.9*var(--inf));transition:font-size 1.4s ease;color:var(--amber);font-style:normal}
 
 
 /* ===== 한가할 때·야간: 시계만 작고 어둡게, 위치가 천천히 이동 ===== */

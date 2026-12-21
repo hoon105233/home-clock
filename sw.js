@@ -1,5 +1,5 @@
 /* 오프라인에서도 열리도록 앱 파일을 보관합니다. 앱을 고치면 VERSION 숫자를 올리세요. */
-const VERSION = 'homeclock-v5';
+const VERSION = 'homeclock-v6';
 const CORE = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
